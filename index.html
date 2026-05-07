@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>GitHub Stats SVG</title>
+        <style>
+            body {
+                margin: 0;
+                background: #020617;
+                font-family: Arial, sans-serif;
+                color: white;
+            }
+
+            .wrap {
+                max-width: 1368px;
+                margin: 30px auto;
+            }
+
+            img {
+                width: 100%;
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <img id="stats" alt="GitHub Stats" />
+        </div>
+
+        <script>
+            const params = new URLSearchParams(window.location.search);
+            const user = params.get("user") || "octocat";
+
+            document.getElementById("stats").src =
+                `/.netlify/functions/github-stats?user=${encodeURIComponent(user)}`;
+        </script>
+    </body>
+</html>
