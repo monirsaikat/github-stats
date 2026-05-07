@@ -3,37 +3,260 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
         <title>GitHub Stats SVG</title>
+
         <style>
-            body {
-                margin: 0;
-                background: #020617;
-                font-family: Arial, sans-serif;
-                color: white;
+            * {
+                box-sizing: border-box;
             }
 
-            .wrap {
-                max-width: 1368px;
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: #020617;
+                font-family: Arial, sans-serif;
+                color: #e5e7eb;
+            }
+
+            .container {
+                width: min(1368px, calc(100% - 32px));
                 margin: 30px auto;
             }
 
-            img {
-                width: 100%;
+            .hero {
+                margin-bottom: 24px;
+                padding: 24px;
+                border-radius: 18px;
+                border: 1px solid #263241;
+                background: linear-gradient(135deg, #111827, #0f172a);
+            }
+
+            h1 {
+                margin: 0 0 8px;
+                font-size: 32px;
+            }
+
+            p {
+                margin: 0 0 22px;
+                color: #94a3b8;
+            }
+
+            .form {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            input {
+                flex: 1;
+                min-width: 260px;
+                height: 50px;
+                padding: 0 16px;
+                border-radius: 12px;
+                border: 1px solid #334155;
+                background: #020617;
+                color: #fff;
+                font-size: 16px;
+                outline: none;
+            }
+
+            button {
+                height: 50px;
+                padding: 0 18px;
+                border: 0;
+                border-radius: 12px;
+                background: #22c55e;
+                color: #020617;
+                font-weight: 800;
+                cursor: pointer;
+            }
+
+            .links {
+                display: grid;
+                gap: 16px;
+                margin-bottom: 24px;
+            }
+
+            .box {
+                padding: 16px;
+                border-radius: 14px;
+                border: 1px solid #263241;
+                background: #0f172a;
+            }
+
+            .box label {
                 display: block;
+                margin-bottom: 10px;
+                font-size: 14px;
+                font-weight: 700;
+                color: #cbd5e1;
+            }
+
+            .copy-row {
+                display: flex;
+                gap: 10px;
+            }
+
+            .readonly,
+            textarea {
+                width: 100%;
+                padding: 14px;
+                border-radius: 10px;
+                border: 1px solid #334155;
+                background: #020617;
+                color: #93c5fd;
+                font-size: 14px;
+                resize: vertical;
+                word-break: break-all;
+            }
+
+            textarea {
+                min-height: 90px;
+                font-family: Consolas, monospace;
+            }
+
+            .copy-btn {
+                min-width: 100px;
+                background: #3b82f6;
+                color: white;
+            }
+
+            .preview {
+                overflow-x: auto;
+                border-radius: 16px;
+            }
+
+            img {
+                width: 1368px;
+                max-width: none;
+                display: block;
+            }
+
+            @media (max-width: 700px) {
+                .copy-row {
+                    flex-direction: column;
+                }
+
+                .copy-btn {
+                    width: 100%;
+                }
             }
         </style>
     </head>
+
     <body>
-        <div class="wrap">
-            <img id="stats" alt="GitHub Stats" />
-        </div>
+        <main class="container">
+            <section class="hero">
+                <h1>GitHub Stats SVG</h1>
+
+                <p>Generate beautiful GitHub stats cards for your README.</p>
+
+                <div class="form">
+                    <input id="username" placeholder="Enter GitHub username" />
+
+                    <button onclick="generate()">Generate</button>
+                </div>
+            </section>
+
+            <section class="links">
+                <div class="box">
+                    <label>Direct SVG Link</label>
+
+                    <div class="copy-row">
+                        <div id="svgLink" class="readonly"></div>
+
+                        <button class="copy-btn" onclick="copyText('svgLink')">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="box">
+                    <label>GitHub README Markdown</label>
+
+                    <div class="copy-row">
+                        <textarea id="markdownCode" readonly></textarea>
+
+                        <button
+                            class="copy-btn"
+                            onclick="copyText('markdownCode')"
+                        >
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="preview">
+                <img id="stats" alt="GitHub Stats" />
+            </section>
+        </main>
 
         <script>
-            const params = new URLSearchParams(window.location.search);
-            const user = params.get("user") || "octocat";
+            const usernameInput = document.getElementById("username");
 
-            document.getElementById("stats").src =
-                `/.netlify/functions/github-stats?user=${encodeURIComponent(user)}`;
+            const statsImg = document.getElementById("stats");
+
+            const svgLinkBox = document.getElementById("svgLink");
+
+            const markdownBox = document.getElementById("markdownCode");
+
+            const params = new URLSearchParams(window.location.search);
+
+            const initialUser = params.get("user") || "monirsaikat";
+
+            usernameInput.value = initialUser;
+
+            function getSvgUrl(user) {
+                return `${window.location.origin}/.netlify/functions/github-stats?user=${encodeURIComponent(user)}`;
+            }
+
+            function generate() {
+                const user = usernameInput.value.trim() || "octocat";
+
+                const svgUrl = getSvgUrl(user);
+
+                const markdown = `![GitHub Stats](${svgUrl})`;
+
+                statsImg.src = svgUrl;
+
+                svgLinkBox.textContent = svgUrl;
+
+                markdownBox.value = markdown;
+
+                const url = new URL(window.location.href);
+
+                url.searchParams.set("user", user);
+
+                window.history.replaceState({}, "", url);
+            }
+
+            async function copyText(id) {
+                const el = document.getElementById(id);
+
+                const text = el.value || el.textContent;
+
+                await navigator.clipboard.writeText(text);
+
+                const btn = event.target;
+
+                const old = btn.textContent;
+
+                btn.textContent = "Copied!";
+
+                setTimeout(() => {
+                    btn.textContent = old;
+                }, 1200);
+            }
+
+            usernameInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    generate();
+                }
+            });
+
+            generate();
         </script>
     </body>
 </html>
