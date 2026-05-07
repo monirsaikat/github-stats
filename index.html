@@ -4,7 +4,58 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <title>GitHub Stats SVG</title>
+        <title>GitHub Stats SVG Generator | README Stats Card</title>
+        <meta
+            name="description"
+            content="Generate customizable GitHub stats SVG cards for README profiles with contribution activity, streaks, languages, stars, followers, and selectable themes."
+        />
+        <meta
+            name="keywords"
+            content="GitHub stats, GitHub README stats, GitHub profile card, GitHub contribution graph, README SVG, GitHub stats generator"
+        />
+        <meta name="author" content="GitHub Stats SVG" />
+        <meta name="robots" content="index, follow" />
+        <meta name="theme-color" content="#0d1117" />
+        <link rel="canonical" href="https://github-stats-svg.netlify.app/" />
+
+        <meta property="og:type" content="website" />
+        <meta
+            property="og:title"
+            content="GitHub Stats SVG Generator"
+        />
+        <meta
+            property="og:description"
+            content="Create themed GitHub stats SVG cards for your README with contributions, streaks, language usage, stars, and profile metrics."
+        />
+        <meta
+            property="og:url"
+            content="https://github-stats-svg.netlify.app/"
+        />
+        <meta property="og:site_name" content="GitHub Stats SVG" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:title"
+            content="GitHub Stats SVG Generator"
+        />
+        <meta
+            name="twitter:description"
+            content="Generate customizable GitHub README stats cards as SVG with multiple themes and contribution activity."
+        />
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "GitHub Stats SVG",
+                "url": "https://github-stats-svg.netlify.app/",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Any",
+                "description": "Generate customizable GitHub stats SVG cards for README profiles with contribution activity, streaks, languages, stars, followers, and selectable themes."
+            }
+        </script>
+        
+        <script defer src="https://cloud.umami.is/script.js" data-website-id="42f3ce80-ad59-4e4b-9d5e-c19ebd06cc6d"></script>
 
         <style>
             * {
@@ -48,7 +99,8 @@
                 flex-wrap: wrap;
             }
 
-            input {
+            input,
+            select {
                 flex: 1;
                 min-width: 260px;
                 height: 50px;
@@ -59,6 +111,11 @@
                 color: #fff;
                 font-size: 16px;
                 outline: none;
+            }
+
+            select {
+                max-width: 240px;
+                cursor: pointer;
             }
 
             button {
@@ -155,6 +212,14 @@
                 <div class="form">
                     <input id="username" placeholder="Enter GitHub username" />
 
+                    <select id="theme" aria-label="Theme">
+                        <option value="github-dark">GitHub Dark</option>
+                        <option value="github-light">GitHub Light</option>
+                        <option value="forest">Forest</option>
+                        <option value="ocean">Ocean</option>
+                        <option value="sunset">Sunset</option>
+                    </select>
+
                     <button onclick="generate()">Generate</button>
                 </div>
             </section>
@@ -196,6 +261,8 @@
         <script>
             const usernameInput = document.getElementById("username");
 
+            const themeSelect = document.getElementById("theme");
+
             const statsImg = document.getElementById("stats");
 
             const svgLinkBox = document.getElementById("svgLink");
@@ -206,16 +273,35 @@
 
             const initialUser = params.get("user") || "monirsaikat";
 
+            const initialTheme = params.get("theme") || "github-dark";
+
             usernameInput.value = initialUser;
 
-            function getSvgUrl(user) {
-                return `${window.location.origin}/.netlify/functions/github-stats?user=${encodeURIComponent(user)}`;
+            if (
+                [...themeSelect.options].some(
+                    (option) => option.value === initialTheme,
+                )
+            ) {
+                themeSelect.value = initialTheme;
+            }
+
+            function getSvgUrl(user, theme) {
+                const url = new URL(
+                    "/.netlify/functions/github-stats",
+                    window.location.origin,
+                );
+
+                url.searchParams.set("user", user);
+                url.searchParams.set("theme", theme);
+
+                return url.toString();
             }
 
             function generate() {
                 const user = usernameInput.value.trim() || "octocat";
+                const theme = themeSelect.value;
 
-                const svgUrl = getSvgUrl(user);
+                const svgUrl = getSvgUrl(user, theme);
 
                 const markdown = `![GitHub Stats](${svgUrl})`;
 
@@ -228,6 +314,7 @@
                 const url = new URL(window.location.href);
 
                 url.searchParams.set("user", user);
+                url.searchParams.set("theme", theme);
 
                 window.history.replaceState({}, "", url);
             }
@@ -255,6 +342,8 @@
                     generate();
                 }
             });
+
+            themeSelect.addEventListener("change", generate);
 
             generate();
         </script>
